@@ -195,6 +195,29 @@ msgid ""
 msgstr ""
 
 #. module: ssi_customer_payment_import
+#: code:addons/ssi_customer_payment_import/models/customer_payment_import.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Uploading customer payment import file\n"
+"Document: %s\n"
+"Problem: This file has already been imported by another document\n"
+"Solution: Check the existing import or use a different file"
+msgstr ""
+
+#. module: ssi_customer_payment_import
+#: code:addons/ssi_customer_payment_import/models/customer_payment_import.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Confirm document\n"
+"Database ID: %s\n"
+"Problem: Account is empty while the Type restricts the destination accounts\n"
+"Solution: Fill in the Account field before confirming"
+msgstr ""
+
+#. module: ssi_customer_payment_import
 #: model:ir.model.fields,field_description:ssi_customer_payment_import.field_customer_payment_import__num_of_data
 msgid "# Data"
 msgstr ""
@@ -254,6 +277,11 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,field_description:ssi_customer_payment_import.field_customer_payment_import_type__account_selection_method
 msgid "Account Selection Method"
+msgstr ""
+
+#. module: ssi_customer_payment_import
+#: model_terms:ir.ui.view,arch_db:ssi_customer_payment_import.customer_payment_import_view_form
+msgid "Accounting"
 msgstr ""
 
 #. module: ssi_customer_payment_import
