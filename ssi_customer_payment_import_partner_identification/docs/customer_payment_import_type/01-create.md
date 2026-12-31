@@ -1,7 +1,7 @@
 # Create Customer Payment Import Type
 
-> **Module:** ssi_customer_payment_import_partner_identification **Extends:**
-> ssi_customer_payment_import — model `customer_payment_import_type`, aksi `01-create`
+> **Module:** `ssi_customer_payment_import_partner_identification`\
+> **Extends:** ssi_customer_payment_import — model `customer_payment_import_type`, aksi `01-create`
 
 ## Additional Fields
 
