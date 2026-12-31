@@ -7,12 +7,13 @@ msgstr ""
 "Project-Id-Version: Odoo Server 14.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"Language-Team: Indonesian <https://tutur.undagi.io/projects/ssi-customer-"
+"payment-import-14/ssi_customer_payment_import/id/>\n"
+"Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"Language: id\n"
 
 #. module: ssi_customer_payment_import
 #: code:addons/ssi_customer_payment_import/wizards/edit_customer_payment_import_data.py:0
@@ -22,7 +23,8 @@ msgid ""
 "Context: Editing customer payment import data line raw data\n"
 "Document: %s (sequence %s)\n"
 "Problem: Data is not a valid JSON object\n"
-"Solution: Correct the data so that it is a valid JSON object, then confirm again"
+"Solution: Correct the data so that it is a valid JSON object, then confirm "
+"again"
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -80,7 +82,8 @@ msgid ""
 "Context: Processing customer payment import data line\n"
 "Document: %s (sequence %s)\n"
 "Problem: Could not parse date value '%s' using format '%s'\n"
-"Solution: Verify the Date Format on the import Type matches the actual data,\n"
+"Solution: Verify the Date Format on the import Type matches the actual "
+"data,\n"
 "          correct the data in this line, then retry the queue job"
 msgstr ""
 
@@ -196,6 +199,29 @@ msgid ""
 msgstr ""
 
 #. module: ssi_customer_payment_import
+#: code:addons/ssi_customer_payment_import/models/customer_payment_import.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Uploading customer payment import file\n"
+"Document: %s\n"
+"Problem: This file has already been imported by another document\n"
+"Solution: Check the existing import or use a different file"
+msgstr ""
+
+#. module: ssi_customer_payment_import
+#: code:addons/ssi_customer_payment_import/models/customer_payment_import.py:0
+#, python-format
+msgid ""
+"\n"
+"Document Type: %s\n"
+"Context: Confirm document\n"
+"Database ID: %s\n"
+"Problem: Account is empty while the Type restricts the destination accounts\n"
+"Solution: Fill in the Account field before confirming"
+msgstr ""
+
+#. module: ssi_customer_payment_import
 #: model:ir.model.fields,field_description:ssi_customer_payment_import.field_customer_payment_import__num_of_data
 msgid "# Data"
 msgstr ""
@@ -255,6 +281,11 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,field_description:ssi_customer_payment_import.field_customer_payment_import_type__account_selection_method
 msgid "Account Selection Method"
+msgstr ""
+
+#. module: ssi_customer_payment_import
+#: model_terms:ir.ui.view,arch_db:ssi_customer_payment_import.customer_payment_import_view_form
+msgid "Accounting"
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -543,8 +574,8 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__unique_ref_column
 msgid ""
 "Column name (or 0-based index if No Header Line is checked) containing a "
-"unique transaction id from the bank, if available. Used to prevent duplicate"
-" payments from being created."
+"unique transaction id from the bank, if available. Used to prevent duplicate "
+"payments from being created."
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -583,16 +614,16 @@ msgstr ""
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__exclude_column
 msgid ""
 "Column name (or 0-based index if No Header Line is checked) used to "
-"automatically exclude rows from being imported (e.g. opening/closing balance"
-" rows, debit mutation rows, cancelled rows). Leave empty, together with "
+"automatically exclude rows from being imported (e.g. opening/closing balance "
+"rows, debit mutation rows, cancelled rows). Leave empty, together with "
 "Exclude Values, to disable this feature."
 msgstr ""
 
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__exclude_values
 msgid ""
-"Comma-separated list of values that, when found in the Exclude Column, cause"
-" the row to be automatically ignored (e.g. 'Saldo Awal,Saldo Akhir'). Leave "
+"Comma-separated list of values that, when found in the Exclude Column, cause "
+"the row to be automatically ignored (e.g. 'Saldo Awal,Saldo Akhir'). Leave "
 "empty, together with Exclude Column, to disable this feature."
 msgstr ""
 
@@ -777,8 +808,8 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type_account_mapping__account_id
 msgid ""
-"Destination account used for every import file row whose paying bank account"
-" usage matches this line."
+"Destination account used for every import file row whose paying bank account "
+"usage matches this line."
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -813,15 +844,15 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__account_domain
 msgid ""
-"Domain expression evaluated against account.account to determine the allowed"
-" accounts. Used when Account Selection Method = Domain."
+"Domain expression evaluated against account.account to determine the allowed "
+"accounts. Used when Account Selection Method = Domain."
 msgstr ""
 
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__journal_domain
 msgid ""
-"Domain expression evaluated against account.journal to determine the allowed"
-" journals. Used when Journal Selection Method = Domain."
+"Domain expression evaluated against account.journal to determine the allowed "
+"journals. Used when Journal Selection Method = Domain."
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -1227,8 +1258,8 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__partner_matching_method
 msgid ""
-"Method used to identify the paying customer from each row. Other modules can"
-" add more choices to this Selection through selection_add."
+"Method used to identify the paying customer from each row. Other modules can "
+"add more choices to this Selection through selection_add."
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -1257,8 +1288,8 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__sheet_name
 msgid ""
-"Name of the sheet to read. Leave empty to use the first sheet. Only relevant"
-" when File Type = XLSX."
+"Name of the sheet to read. Leave empty to use the first sheet. Only relevant "
+"when File Type = XLSX."
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -1466,8 +1497,7 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_edit_customer_payment_import_data__data
 msgid ""
-"Raw row data to replace the current data line content with, as a JSON "
-"object."
+"Raw row data to replace the current data line content with, as a JSON object."
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -1670,8 +1700,8 @@ msgstr ""
 #. module: ssi_customer_payment_import
 #: model:ir.model.fields,help:ssi_customer_payment_import.field_customer_payment_import_type__amount_thousand_separator
 msgid ""
-"Thousand separator used in the Amount Column value. Only applied when Amount"
-" Format = Manual."
+"Thousand separator used in the Amount Column value. Only applied when Amount "
+"Format = Manual."
 msgstr ""
 
 #. module: ssi_customer_payment_import
@@ -1728,7 +1758,8 @@ msgid ""
 "* Leave '/' to automatically generate number\n"
 "* Change '/' into any number/identifier to manually assign number.\n"
 "  Manual number assignment can be done in 'Draft' state\n"
-"  Only user with 'Can Manualy Assign Number' policy can manually assign number.\n"
+"  Only user with 'Can Manualy Assign Number' policy can manually assign "
+"number.\n"
 "* Transaction with number other than '/' can not be deleted."
 msgstr ""
 
