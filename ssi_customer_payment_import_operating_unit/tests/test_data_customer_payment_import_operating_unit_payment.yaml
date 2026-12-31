@@ -75,6 +75,7 @@ scenarios:
         values:
           name: "OU Propagation Test Type A"
           code: "OUPPA01"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -194,6 +195,7 @@ scenarios:
         values:
           name: "OU Propagation Test Type None"
           code: "OUPPN01"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
