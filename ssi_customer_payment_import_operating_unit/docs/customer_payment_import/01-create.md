@@ -1,6 +1,6 @@
 # Create Customer Payment Import
 
-> **Module:** ssi_customer_payment_import_operating_unit
+> **Module:** `ssi_customer_payment_import_operating_unit`
 >
 > **Extends:** ssi_customer_payment_import — model `customer_payment_import`, aksi
 > `01-create`

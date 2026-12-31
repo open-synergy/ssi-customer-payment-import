@@ -108,14 +108,16 @@ class CustomerPaymentImport(models.Model):
                 and record.operating_unit_id.id
                 not in record.journal_id.operating_unit_ids.ids
             ):
-                error_message = _(
-                    """
+                error_message = (
+                    _(
+                        """
 Context: Confirm Customer Payment Import
 Database ID: %s
 Problem: Operating Unit %s does not match Journal %s's Operating Unit(s)
 Solution: Set the same Operating Unit as the Journal, or select another \
 Journal
 """
+                    )
                     % (
                         record.id,
                         record.operating_unit_id.name,
