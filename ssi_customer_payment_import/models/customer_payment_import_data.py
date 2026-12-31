@@ -7,6 +7,7 @@ from datetime import datetime
 
 from odoo import _, api, fields, models, registry
 from odoo.exceptions import UserError
+from odoo.osv import expression
 
 from odoo.addons.base.models.res_bank import sanitize_account_number
 
@@ -104,6 +105,57 @@ class CustomerPaymentImportData(models.Model):  # pylint: disable=too-few-public
         currency_field="currency_id",
         help="Amount of the linked payment record.",
     )
+
+    def name_get(self):
+        """Display a data line as its import document and row number.
+
+        The model has no ``name`` field, so the default display name
+        would be the model name and the record id.
+
+        :return: list of ``(id, "<import name> #<sequence>")`` tuples
+        """
+        return [
+            (
+                record.id,
+                "%s #%s" % (record.import_id.name or "/", record.sequence),
+            )
+            for record in self
+        ]
+
+    @api.model
+    def _name_search(
+        self, name="", args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search data lines by import document name or partner name.
+
+        Negative operators fall back to the default implementation.
+
+        :param name: text typed by the user
+        :param args: additional search domain
+        :param operator: comparison operator
+        :param limit: maximum number of results
+        :param name_get_uid: user id used to read the names
+        :return: the matching record ids
+        """
+        args = list(args or [])
+        if operator in expression.NEGATIVE_TERM_OPERATORS or not name:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            ("import_id.name", operator, name),
+            ("partner_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
 
     def _get_row_data(self):
         """Decode ``data`` (raw JSON row) into a plain dict.

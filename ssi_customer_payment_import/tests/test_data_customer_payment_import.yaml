@@ -103,6 +103,7 @@ scenarios:
         values:
           name: "Workflow Type Draft"
           code: "WFTD001"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -264,6 +265,7 @@ scenarios:
         values:
           name: "Workflow Type Auto Post"
           code: "WFTD002"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -370,6 +372,7 @@ scenarios:
         values:
           name: "Workflow Type Cancel Draft"
           code: "WFTD003"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -489,6 +492,7 @@ scenarios:
         values:
           name: "Workflow Type Cancel Posted"
           code: "WFTD004"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -937,6 +941,7 @@ scenarios:
         values:
           name: "Edit Retry Test Type"
           code: "ERLT002"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -1022,6 +1027,7 @@ scenarios:
         values:
           name: "Ignore Wizard Test Type"
           code: "ERLT003"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -1098,6 +1104,7 @@ scenarios:
         values:
           name: "Bulk Ignore Test Type"
           code: "ERLT004"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -1599,6 +1606,7 @@ scenarios:
         values:
           name: "Edit Wizard Done Test Type"
           code: "ERLT010"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -1650,6 +1658,7 @@ scenarios:
         values:
           name: "Edit Wizard Invalid JSON Test Type"
           code: "ERLT011"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -2309,6 +2318,7 @@ scenarios:
         values:
           name: "Exclude Column Test Type"
           code: "EXCT001"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -2448,6 +2458,7 @@ scenarios:
         values:
           name: "Exclude Values Empty Test Type"
           code: "EXCT002"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -3010,6 +3021,7 @@ scenarios:
         values:
           name: "Per Usage Mapping Test Type"
           code: "USGT001"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -4234,6 +4246,7 @@ scenarios:
         values:
           name: "Restart Test Type"
           code: "RSTT001"
+          account_selection_method: "manual"
           date_column: "date"
           partner_bank_account_column: "account_number"
           amount_column: "amount"
@@ -4915,3 +4928,181 @@ scenarios:
           amount_residual:
             type: "value"
             expected: 200000
+
+  - name: "Customer Payment Import - Confirm with Account filled when Type offers one"
+    steps:
+      - step: "Create the offered receivable account"
+        action: "create"
+        model: "account.account"
+        save_as: "offered_account"
+        values:
+          name: "Offered Receivable Confirm Gate A"
+          code: "CPIGATEA"
+          user_type_id: "REF: account.data_account_type_receivable"
+          reconcile: true
+
+      - step: "Create bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Test Bank Journal Gate A"
+          type: "bank"
+
+      - step: "Create type offering one account manually"
+        action: "create"
+        model: "customer_payment_import_type"
+        save_as: "ctype"
+        values:
+          name: "Confirm Gate Type A"
+          code: "GATEA01"
+          date_column: "date"
+          partner_bank_account_column: "account_number"
+          amount_column: "amount"
+          account_selection_method: "manual"
+          account_ids:
+            - - 6
+              - 0
+              - - "REC: offered_account.id"
+
+      - step: "Create import document with account_id set"
+        action: "create"
+        model: "customer_payment_import"
+        save_as: "import_doc"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: ctype.id"
+          journal_id: "REC: journal.id"
+          account_id: "REC: offered_account.id"
+
+      - step: "Confirm import"
+        action: "call"
+        target: "import_doc"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert the document reached confirm"
+        action: "assert"
+        target: "import_doc"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+  - name: "Customer Payment Import - Confirm without Account when Type offers none"
+    steps:
+      - step: "Create bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Test Bank Journal Gate B"
+          type: "bank"
+
+      - step: "Create type offering no account"
+        action: "create"
+        model: "customer_payment_import_type"
+        save_as: "ctype"
+        values:
+          name: "Confirm Gate Type B"
+          code: "GATEB01"
+          date_column: "date"
+          partner_bank_account_column: "account_number"
+          amount_column: "amount"
+          account_selection_method: "manual"
+
+      - step: "Create import document without account_id"
+        action: "create"
+        model: "customer_payment_import"
+        save_as: "import_doc"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: ctype.id"
+          journal_id: "REC: journal.id"
+
+      - step: "Assert the Type offers no account"
+        action: "assert"
+        target: "import_doc"
+        asserts:
+          allowed_account_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 0
+
+      - step: "Confirm import"
+        action: "call"
+        target: "import_doc"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert the document reached confirm"
+        action: "assert"
+        target: "import_doc"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+  - name: "Customer Payment Import - Confirm blocked when Account is empty"
+    steps:
+      - step: "Create the offered receivable account"
+        action: "create"
+        model: "account.account"
+        save_as: "offered_account"
+        values:
+          name: "Offered Receivable Confirm Gate C"
+          code: "CPIGATEC"
+          user_type_id: "REF: account.data_account_type_receivable"
+          reconcile: true
+
+      - step: "Create bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Test Bank Journal Gate C"
+          type: "bank"
+
+      - step: "Create type offering one account manually"
+        action: "create"
+        model: "customer_payment_import_type"
+        save_as: "ctype"
+        values:
+          name: "Confirm Gate Type C"
+          code: "GATEC01"
+          date_column: "date"
+          partner_bank_account_column: "account_number"
+          amount_column: "amount"
+          account_selection_method: "manual"
+          account_ids:
+            - - 6
+              - 0
+              - - "REC: offered_account.id"
+
+      - step: "Create import document without account_id"
+        action: "create"
+        model: "customer_payment_import"
+        save_as: "import_doc"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: ctype.id"
+          journal_id: "REC: journal.id"
+
+      - step: "Confirm is refused because Account is empty"
+        action: "call"
+        target: "import_doc"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains:
+            "Account is empty while the Type offers destination accounts"
+
+      - step: "Assert the document stays in draft"
+        action: "assert"
+        target: "import_doc"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"

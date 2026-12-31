@@ -4,6 +4,7 @@
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.osv import expression
 
 
 class CustomerPaymentImportTypeAccountMapping(models.Model):
@@ -68,6 +69,64 @@ class CustomerPaymentImportTypeAccountMapping(models.Model):
             "paying bank account usage matches this line."
         ),
     )
+
+    def name_get(self):
+        """Display a mapping line as its usage and destination account.
+
+        The model has no ``name`` field, so the default display name
+        would be the model name and the record id.
+
+        :return: list of ``(id, "<usage> - <code> <account>")`` tuples
+        """
+        return [
+            (
+                record.id,
+                "%s - %s %s"
+                % (
+                    record.usage_id.name,
+                    record.account_id.code,
+                    record.account_id.name,
+                ),
+            )
+            for record in self
+        ]
+
+    @api.model
+    def _name_search(
+        self, name="", args=None, operator="ilike", limit=100, name_get_uid=None
+    ):
+        """Search mapping lines by usage, account code or account name.
+
+        Negative operators fall back to the default implementation.
+
+        :param name: text typed by the user
+        :param args: additional search domain
+        :param operator: comparison operator
+        :param limit: maximum number of results
+        :param name_get_uid: user id used to read the names
+        :return: the matching record ids
+        """
+        args = list(args or [])
+        if operator in expression.NEGATIVE_TERM_OPERATORS or not name:
+            return super()._name_search(
+                name,
+                args=args,
+                operator=operator,
+                limit=limit,
+                name_get_uid=name_get_uid,
+            )
+        domain = [
+            "|",
+            "|",
+            ("usage_id.name", operator, name),
+            ("account_id.code", operator, name),
+            ("account_id.name", operator, name),
+        ]
+        return self._search(
+            expression.AND([domain, args]),
+            limit=limit,
+            access_rights_uid=name_get_uid,
+        )
 
     @api.depends("type_id")
     def _compute_allowed_account_ids(self):

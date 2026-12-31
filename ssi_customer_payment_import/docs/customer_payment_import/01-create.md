@@ -1,6 +1,6 @@
 # Create Customer Payment Import
 
-> **Module:** ssi_customer_payment_import\
+> **Module:** `ssi_customer_payment_import`\
 > **Model:** `customer_payment_import`\
 > **Menu:** Financial Accounting > Account Receivable > Customer Payment Imports\
 > **Actor:** user in group `Customer Payment Import — User`\
@@ -20,14 +20,13 @@
 3. Fill in the required fields:
    - **Type**: the Customer Payment Import Type that determines the file format and
      allowed Journals/Accounts.
-   - **Journal**: journal used to create the resulting customer payments, restricted to
-     the Journals allowed by **Type**.
    - **Date**: defaults to today; change if needed.
-4. On the header, optionally fill in **Account** (fallback destination account for the
-   resulting customer payments). When **Type** has a Usage Account Mapping configured,
-   the destination account is resolved first from the usage of the paying customer's
-   bank account; **Account** is only used as a fallback for rows whose bank account has
-   no usage, or whose usage is not mapped.
+4. On the **Accounting** tab, fill in **Journal** (journal used to create the resulting
+   customer payments, restricted to the Journals allowed by **Type**) and optionally
+   **Account** (fallback destination account for the resulting customer payments). When
+   **Type** has a Usage Account Mapping configured, the destination account is resolved
+   first from the usage of the paying customer's bank account; **Account** is only used
+   as a fallback for rows whose bank account has no usage, or whose usage is not mapped.
 5. Upload the bank file on **Import File**.
 6. On the **Import Data** tab, click **Load Data** to read **Import File** and create
    one **Import Data** line per row. You may re-click **Load Data** after replacing
