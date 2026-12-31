@@ -1,6 +1,6 @@
 # Confirm Customer Payment Import
 
-> **Module:** ssi_customer_payment_import\
+> **Module:** `ssi_customer_payment_import`\
 > **Model:** `customer_payment_import`\
 > **Menu:** Financial Accounting > Account Receivable > Customer Payment Imports\
 > **Actor:** user in group `Customer Payment Import — User`\
@@ -14,6 +14,9 @@
   `draft` to the actor's group.
 - **Config:** An active `approval.template` for this model matches this record and has
   at least one approver level.
+- **Data:** **Account** is filled whenever **Type** restricts the destination accounts
+  (a non-empty Account Domain, a Manual account list, or Python Code that returns
+  accounts).
 - **Access:** User is in group _Customer Payment Import — User_.
 
 ## Flow

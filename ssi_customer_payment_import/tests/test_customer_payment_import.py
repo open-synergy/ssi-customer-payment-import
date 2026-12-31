@@ -453,3 +453,111 @@ class TestCustomerPaymentImport(YamlTransactionCase):
             data_line._process_payment()
 
         self.assertEqual(data_line.state, "error")
+
+    def _create_data_line_with_partner(self, code):
+        """Create a data line linked to a payment of a named partner.
+
+        :param code: suffix making the fixture values unique
+        :return: ``customer_payment_import.data`` record
+        """
+        ctype = self._create_type(code="PYTT-%s" % code)
+        journal = self._create_bank_journal("Test Journal %s" % code)
+        partner = self.env["res.partner"].create(
+            {"name": "Name Search Payer %s" % code}
+        )
+        payment = self.env["account.payment"].create(
+            {
+                "payment_type": "inbound",
+                "partner_type": "customer",
+                "partner_id": partner.id,
+                "journal_id": journal.id,
+                "amount": 1000.0,
+            }
+        )
+        import_doc = self.env["customer_payment_import"].create(
+            {
+                "name": "CPI-NAME-%s" % code,
+                "type_id": ctype.id,
+                "journal_id": journal.id,
+            }
+        )
+        return self.env["customer_payment_import.data"].create(
+            {"import_id": import_doc.id, "sequence": 7, "payment_id": payment.id}
+        )
+
+    def _create_account_mapping(self, code):
+        """Create one usage-to-account mapping line.
+
+        :param code: suffix making the fixture values unique
+        :return: ``customer_payment_import_type.account_mapping`` record
+        """
+        account = self.env["account.account"].create(
+            {
+                "name": "Mapped Receivable %s" % code,
+                "code": "MAP%s" % code,
+                "user_type_id": self.env.ref("account.data_account_type_receivable").id,
+                "reconcile": True,
+            }
+        )
+        usage = self.env["res_partner_bank_usage"].create(
+            {"name": "Mapped Usage %s" % code, "code": "MAPU%s" % code}
+        )
+        ctype = self._create_type(
+            code="PYTT-MAP%s" % code,
+            usage_matching_method="bank_account_column",
+            account_mapping_ids=[
+                (0, 0, {"usage_id": usage.id, "account_id": account.id})
+            ],
+        )
+        return ctype.account_mapping_ids
+
+    def test_data_line_name_get(self):
+        """A data line displays as ``<import name> #<sequence>``.
+
+        Pure Python -- trigger P1 (L-01: ``action: call`` YAML discards
+        the return value of ``name_get``).
+        """
+        line = self._create_data_line_with_partner("DGET")
+
+        self.assertEqual(line.display_name, "CPI-NAME-DGET #7")
+
+    def test_account_mapping_name_get(self):
+        """A mapping line displays as ``<usage> - <code> <account>``.
+
+        Pure Python -- trigger P1 (L-01: ``action: call`` YAML discards
+        the return value of ``name_get``).
+        """
+        mapping = self._create_account_mapping("GET")
+
+        self.assertEqual(
+            mapping.display_name,
+            "Mapped Usage GET - MAPGET Mapped Receivable GET",
+        )
+
+    def test_data_line_name_search(self):
+        """Data lines are found by import name or partner name.
+
+        Pure Python -- trigger P1 (L-01: ``action: call`` YAML discards
+        the return value of ``name_search``).
+        """
+        line = self._create_data_line_with_partner("DSRC")
+        obj_line = self.env["customer_payment_import.data"]
+
+        for term in ("CPI-NAME-DSRC", "Name Search Payer DSRC"):
+            found = [res[0] for res in obj_line.name_search(term)]
+            self.assertIn(line.id, found)
+        self.assertFalse(obj_line.name_search("no-such-data-line"))
+
+    def test_account_mapping_name_search(self):
+        """Mapping lines are found by usage name or account code.
+
+        Pure Python -- trigger P1 (L-01: ``action: call`` YAML discards
+        the return value of ``name_search``).
+        """
+        mapping = self._create_account_mapping("SRC")
+        obj_mapping = self.env["customer_payment_import_type.account_mapping"]
+
+        for term in ("Mapped Usage SRC", "MAPSRC"):
+            found = [res[0] for res in obj_mapping.name_search(term)]
+            self.assertIn(mapping.id, found)
+        self.assertFalse(obj_mapping.name_search("no-such-mapping"))

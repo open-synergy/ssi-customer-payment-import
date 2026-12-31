@@ -11,7 +11,8 @@ import json
 import openpyxl
 
 from odoo import _, api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -273,14 +274,17 @@ class CustomerPaymentImport(models.Model):  # pylint: disable=too-few-public-met
         """
         for document in self.sudo():
             if not document._check_duplicate_import_file_hash_condition():
-                error_message = """
+                error_message = (
+                    _(
+                        """
 Context: Uploading customer payment import file
 Document: %s
 Problem: This file has already been imported by another document
-Solution: Check the existing import or use a different file""" % (
-                    document.name or str(document.id)
+Solution: Check the existing import or use a different file"""
+                    )
+                    % (document.name or str(document.id))
                 )
-                raise ValidationError(_(error_message))
+                raise ValidationError(error_message)
 
     def _check_duplicate_import_file_hash_condition(self):
         """Return whether ``import_file_hash`` is free of duplicates.
@@ -416,6 +420,52 @@ Solution: Check the existing import or use a different file""" % (
         sheet = workbook[ctype.sheet_name] if ctype.sheet_name else workbook.active
         for row in sheet.iter_rows(values_only=True):
             yield ["" if cell is None else cell for cell in row]
+
+    def _is_destination_account_restricted(self):
+        """Return whether the Type narrows down the destination accounts.
+
+        A ``domain`` Type restricts only when its Account Domain is not
+        empty; the default ``[]`` matches every account and therefore
+        restricts nothing. A ``manual`` or ``code`` Type restricts when
+        it actually yields at least one account.
+
+        :return: ``True`` when the Type restricts the accounts
+        """
+        self.ensure_one()
+        ttype = self.type_id
+        if ttype.account_selection_method == "domain":
+            return bool(safe_eval(ttype.account_domain or "[]", {}))
+        return bool(self.allowed_account_ids)
+
+    @ssi_decorator.pre_confirm_check()
+    def _10_check_destination_account(self):
+        """Require ``account_id`` when the Type restricts the accounts.
+
+        ``ssi_decorator`` hook executed before the transition to
+        ``confirm``. Without this check an empty ``account_id`` silently
+        falls back to the partner's default receivable account. A Type
+        that does not restrict the accounts may still confirm without
+        one. ``bypass_policy_check`` is not honoured: this is a data
+        completeness rule, not a policy.
+
+        :return: ``None``
+        :raises UserError: when ``account_id`` is empty while the Type
+            restricts the destination accounts
+        """
+        self.ensure_one()
+        if not self.account_id and self._is_destination_account_restricted():
+            error_message = (
+                _(
+                    """
+Document Type: %s
+Context: Confirm document
+Database ID: %s
+Problem: Account is empty while the Type restricts the destination accounts
+Solution: Fill in the Account field before confirming"""
+                )
+                % (self._description.lower(), self.id)
+            )
+            raise UserError(error_message)
 
     @ssi_decorator.post_queue_done_action()
     def _01_create_payment_on_queue_done(self):

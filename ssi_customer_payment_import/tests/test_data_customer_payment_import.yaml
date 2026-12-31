@@ -4915,3 +4915,234 @@ scenarios:
           amount_residual:
             type: "value"
             expected: 200000
+
+  - name:
+      "Customer Payment Import - Confirm with Account filled when Type restricts
+      accounts"
+    steps:
+      - step: "Create the offered receivable account"
+        action: "create"
+        model: "account.account"
+        save_as: "offered_account"
+        values:
+          name: "Offered Receivable Confirm Gate A"
+          code: "CPIGATEA"
+          user_type_id: "REF: account.data_account_type_receivable"
+          reconcile: true
+
+      - step: "Create bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Test Bank Journal Gate A"
+          type: "bank"
+
+      - step: "Create type offering one account manually"
+        action: "create"
+        model: "customer_payment_import_type"
+        save_as: "ctype"
+        values:
+          name: "Confirm Gate Type A"
+          code: "GATEA01"
+          date_column: "date"
+          partner_bank_account_column: "account_number"
+          amount_column: "amount"
+          account_selection_method: "manual"
+          account_ids:
+            - - 6
+              - 0
+              - - "REC: offered_account.id"
+
+      - step: "Create import document with account_id set"
+        action: "create"
+        model: "customer_payment_import"
+        save_as: "import_doc"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: ctype.id"
+          journal_id: "REC: journal.id"
+          account_id: "REC: offered_account.id"
+
+      - step: "Confirm import"
+        action: "call"
+        target: "import_doc"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert the document reached confirm"
+        action: "assert"
+        target: "import_doc"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+  - name: "Customer Payment Import - Confirm without Account on a default Type"
+    steps:
+      - step: "Create bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Test Bank Journal Gate B"
+          type: "bank"
+
+      - step: "Create type keeping the default account settings"
+        action: "create"
+        model: "customer_payment_import_type"
+        save_as: "ctype"
+        values:
+          name: "Confirm Gate Type B"
+          code: "GATEB01"
+          date_column: "date"
+          partner_bank_account_column: "account_number"
+          amount_column: "amount"
+
+      - step: "Create import document without account_id"
+        action: "create"
+        model: "customer_payment_import"
+        save_as: "import_doc"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: ctype.id"
+          journal_id: "REC: journal.id"
+
+      - step: "Confirm import"
+        action: "call"
+        target: "import_doc"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+
+      - step: "Assert the document reached confirm"
+        action: "assert"
+        target: "import_doc"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+  - name: "Customer Payment Import - Confirm blocked for a manual Type without Account"
+    steps:
+      - step: "Create the offered receivable account"
+        action: "create"
+        model: "account.account"
+        save_as: "offered_account"
+        values:
+          name: "Offered Receivable Confirm Gate C"
+          code: "CPIGATEC"
+          user_type_id: "REF: account.data_account_type_receivable"
+          reconcile: true
+
+      - step: "Create bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Test Bank Journal Gate C"
+          type: "bank"
+
+      - step: "Create type offering one account manually"
+        action: "create"
+        model: "customer_payment_import_type"
+        save_as: "ctype"
+        values:
+          name: "Confirm Gate Type C"
+          code: "GATEC01"
+          date_column: "date"
+          partner_bank_account_column: "account_number"
+          amount_column: "amount"
+          account_selection_method: "manual"
+          account_ids:
+            - - 6
+              - 0
+              - - "REC: offered_account.id"
+
+      - step: "Create import document without account_id"
+        action: "create"
+        model: "customer_payment_import"
+        save_as: "import_doc"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: ctype.id"
+          journal_id: "REC: journal.id"
+
+      - step: "Confirm is refused because Account is empty"
+        action: "call"
+        target: "import_doc"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains:
+            "Account is empty while the Type restricts the destination accounts"
+
+      - step: "Assert the document stays in draft"
+        action: "assert"
+        target: "import_doc"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"
+
+  - name: "Customer Payment Import - Confirm blocked for a domain Type without Account"
+    steps:
+      - step: "Create the offered receivable account"
+        action: "create"
+        model: "account.account"
+        save_as: "offered_account"
+        values:
+          name: "Offered Receivable Confirm Gate D"
+          code: "CPIGATED"
+          user_type_id: "REF: account.data_account_type_receivable"
+          reconcile: true
+
+      - step: "Create bank journal"
+        action: "create"
+        model: "account.journal"
+        save_as: "journal"
+        values:
+          name: "Test Bank Journal Gate D"
+          type: "bank"
+
+      - step: "Create type restricting accounts by domain"
+        action: "create"
+        model: "customer_payment_import_type"
+        save_as: "ctype"
+        values:
+          name: "Confirm Gate Type D"
+          code: "GATED01"
+          date_column: "date"
+          partner_bank_account_column: "account_number"
+          amount_column: "amount"
+          account_selection_method: "domain"
+          account_domain: "[('code', '=', 'CPIGATED')]"
+
+      - step: "Create import document without account_id"
+        action: "create"
+        model: "customer_payment_import"
+        save_as: "import_doc"
+        as_user: "base.user_admin"
+        values:
+          type_id: "REC: ctype.id"
+          journal_id: "REC: journal.id"
+
+      - step: "Confirm is refused because Account is empty"
+        action: "call"
+        target: "import_doc"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "UserError"
+          message_contains:
+            "Account is empty while the Type restricts the destination accounts"
+
+      - step: "Assert the document stays in draft"
+        action: "assert"
+        target: "import_doc"
+        refresh: true
+        asserts:
+          state:
+            type: "value"
+            expected: "draft"

@@ -76,10 +76,6 @@
         <data>
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="type_id" />
-                <field name="journal_id" />
-                <field name="account_id" />
-                <field name="allowed_journal_ids" invisible="1" />
-                <field name="allowed_account_ids" invisible="1" />
             </xpath>
             <xpath expr="//group[@name='header_right']" position="inside">
                 <field name="date" />
@@ -188,6 +184,14 @@
                             </group>
                         </form>
                     </field>
+                </page>
+                <page name="accounting" string="Accounting">
+                    <group name="accounting_1" colspan="4" col="2">
+                        <field name="journal_id" />
+                        <field name="account_id" />
+                        <field name="allowed_journal_ids" invisible="1" />
+                        <field name="allowed_account_ids" invisible="1" />
+                    </group>
                 </page>
             </xpath>
         </data>

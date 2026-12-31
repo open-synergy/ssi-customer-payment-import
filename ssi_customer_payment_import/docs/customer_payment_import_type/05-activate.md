@@ -1,6 +1,6 @@
 # Activate Customer Payment Import Type
 
-> **Module:** ssi_customer_payment_import\
+> **Module:** `ssi_customer_payment_import`\
 > **Model:** `customer_payment_import_type`\
 > **Menu:** Financial Accounting > Configuration > Customer Payment Import Types\
 > **Actor:** user in group `Customer Payment Import Type`\

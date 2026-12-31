@@ -15,12 +15,12 @@
 
 import logging
 
-from odoo import SUPERUSER_ID, api
+from openupgradelib import openupgrade
 
 _logger = logging.getLogger(__name__)
 
 
-def _set_done_for_rows_with_payment(cr):
+def _set_done_for_rows_with_payment(env):
     """Mark pre-existing rows as ``done`` when they already have a payment.
 
     Plain SQL: no compute/relation needs to be triggered here. Only rows
@@ -28,21 +28,22 @@ def _set_done_for_rows_with_payment(cr):
     touched, so running the upgrade twice does not change the result.
     Rows in ``ignored`` state are never matched by this ``WHERE`` clause.
 
-    :param cr: database cursor
+    :param env: ``api.Environment`` (superuser)
     :return: ``None``
     """
-    cr.execute(
+    rows = openupgrade.logged_query(
+        env.cr,
         """
         UPDATE customer_payment_import_data
         SET state = 'done'
         WHERE state = 'draft'
           AND payment_id IS NOT NULL
-        """
+        """,
     )
     _logger.info(
         "customer_payment_import.data: marked %s pre-existing row(s) as "
         "'done' (payment already linked).",
-        cr.rowcount,
+        rows,
     )
 
 
@@ -115,20 +116,18 @@ def _backfill_queue_job_id_and_error_state(env):
     )
 
 
-def migrate(cr, version):
+@openupgrade.migrate()
+def migrate(env, version):
     """Entry point run by Odoo when upgrading this module.
 
-    No-op on a fresh install (``version`` falsy). See
+    The ``openupgrade.migrate`` decorator builds the environment and
+    skips the whole script on a fresh install. See
     ``_set_done_for_rows_with_payment`` and
     ``_backfill_queue_job_id_and_error_state`` for what each step does.
 
-    :param cr: database cursor
-    :param version: previously installed module version, or a falsy
-        value on a fresh install
+    :param env: ``api.Environment`` (superuser)
+    :param version: previously installed module version
     :return: ``None``
     """
-    if not version:
-        return
-    _set_done_for_rows_with_payment(cr)
-    env = api.Environment(cr, SUPERUSER_ID, {})
+    _set_done_for_rows_with_payment(env)
     _backfill_queue_job_id_and_error_state(env)

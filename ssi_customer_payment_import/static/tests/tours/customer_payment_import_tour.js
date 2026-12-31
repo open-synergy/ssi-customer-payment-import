@@ -64,7 +64,7 @@ odoo.define("ssi_customer_payment_import.customer_payment_import_tour", function
                         // Assertion only.
                     },
                 },
-                // ── Flow 3 — Fill in Type and Journal.
+                // ── Flow 3 — Fill in Type.
                 {
                     content: "Select the Type",
                     trigger: ".o_field_many2one[name='type_id'] input",
@@ -77,6 +77,12 @@ odoo.define("ssi_customer_payment_import.customer_payment_import_tour", function
                         ".ui-autocomplete .ui-menu-item a:contains(TOUR Bank CSV Type)",
                     in_modal: false,
                 },
+                // ── Flow 4 — On the Accounting tab, fill in Journal
+                // and Account.
+                {
+                    content: "Open the Accounting tab",
+                    trigger: ".o_notebook .nav-link:contains(Accounting)",
+                },
                 {
                     content: "Select the Journal",
                     trigger: ".o_field_many2one[name='journal_id'] input",
@@ -88,7 +94,6 @@ odoo.define("ssi_customer_payment_import.customer_payment_import_tour", function
                         ".ui-autocomplete .ui-menu-item a:contains(TOUR Bank Journal)",
                     in_modal: false,
                 },
-                // ── Flow 4 — Fill in Account.
                 {
                     content: "Select the Account",
                     trigger: ".o_field_many2one[name='account_id'] input",
@@ -116,6 +121,10 @@ odoo.define("ssi_customer_payment_import.customer_payment_import_tour", function
                     },
                 },
                 {
+                    content: "Open the Import Data tab",
+                    trigger: ".o_notebook .nav-link:contains(Import Data)",
+                },
+                {
                     content: "Load Data button is visible and enabled",
                     trigger: ".o_form_view button[name='action_load_data']:enabled",
                     run: function () {
@@ -124,7 +133,7 @@ odoo.define("ssi_customer_payment_import.customer_payment_import_tour", function
                         // auto-clicked. See patterns.md §Q.
                     },
                 },
-                // ── Flow 10 — Click Save.
+                // ── Flow 7 — Click Save.
                 {
                     content: "Save the record",
                     trigger: ".o_form_button_save",

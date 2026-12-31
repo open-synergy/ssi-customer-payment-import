@@ -1,6 +1,6 @@
 # Auto-Done Customer Payment Import
 
-> **Module:** ssi_customer_payment_import\
+> **Module:** `ssi_customer_payment_import`\
 > **Model:** `customer_payment_import`\
 > **Menu:** Financial Accounting > Account Receivable > Customer Payment Imports\
 > **Actor:** System (triggered automatically, no user action)\
