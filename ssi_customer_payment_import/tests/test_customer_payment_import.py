@@ -504,6 +504,7 @@ class TestCustomerPaymentImport(YamlTransactionCase):
         )
         ctype = self._create_type(
             code="PYTT-MAP%s" % code,
+            usage_matching_method="bank_account_column",
             account_mapping_ids=[
                 (0, 0, {"usage_id": usage.id, "account_id": account.id})
             ],

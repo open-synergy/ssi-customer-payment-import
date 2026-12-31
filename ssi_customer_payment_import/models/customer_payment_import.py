@@ -12,6 +12,7 @@ import openpyxl
 
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -420,30 +421,46 @@ Solution: Check the existing import or use a different file"""
         for row in sheet.iter_rows(values_only=True):
             yield ["" if cell is None else cell for cell in row]
 
+    def _is_destination_account_restricted(self):
+        """Return whether the Type narrows down the destination accounts.
+
+        A ``domain`` Type restricts only when its Account Domain is not
+        empty; the default ``[]`` matches every account and therefore
+        restricts nothing. A ``manual`` or ``code`` Type restricts when
+        it actually yields at least one account.
+
+        :return: ``True`` when the Type restricts the accounts
+        """
+        self.ensure_one()
+        ttype = self.type_id
+        if ttype.account_selection_method == "domain":
+            return bool(safe_eval(ttype.account_domain or "[]", {}))
+        return bool(self.allowed_account_ids)
+
     @ssi_decorator.pre_confirm_check()
     def _10_check_destination_account(self):
-        """Require ``account_id`` when the Type offers destination accounts.
+        """Require ``account_id`` when the Type restricts the accounts.
 
         ``ssi_decorator`` hook executed before the transition to
         ``confirm``. Without this check an empty ``account_id`` silently
         falls back to the partner's default receivable account. A Type
-        whose configurator offers no account may still confirm without
+        that does not restrict the accounts may still confirm without
         one. ``bypass_policy_check`` is not honoured: this is a data
         completeness rule, not a policy.
 
         :return: ``None``
-        :raises UserError: when ``account_id`` is empty while
-            ``allowed_account_ids`` is not
+        :raises UserError: when ``account_id`` is empty while the Type
+            restricts the destination accounts
         """
         self.ensure_one()
-        if not self.account_id and self.allowed_account_ids:
+        if not self.account_id and self._is_destination_account_restricted():
             error_message = (
                 _(
                     """
 Document Type: %s
 Context: Confirm document
 Database ID: %s
-Problem: Account is empty while the Type offers destination accounts
+Problem: Account is empty while the Type restricts the destination accounts
 Solution: Fill in the Account field before confirming"""
                 )
                 % (self._description.lower(), self.id)

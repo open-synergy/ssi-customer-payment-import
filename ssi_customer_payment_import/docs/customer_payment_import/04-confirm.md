@@ -14,7 +14,9 @@
   `draft` to the actor's group.
 - **Config:** An active `approval.template` for this model matches this record and has
   at least one approver level.
-- **Data:** **Account** is filled whenever **Type** offers at least one allowed Account.
+- **Data:** **Account** is filled whenever **Type** restricts the destination accounts
+  (a non-empty Account Domain, a Manual account list, or Python Code that returns
+  accounts).
 - **Access:** User is in group _Customer Payment Import — User_.
 
 ## Flow
